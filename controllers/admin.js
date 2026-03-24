@@ -60,7 +60,7 @@ exports.postAddProduct = (req, res, next) => {
       validationResult: errors,
     });
   }
-  
+
   const product = new Product({
     title: title,
     price: price,
@@ -138,7 +138,7 @@ exports.postEditProduct = (req, res, next) => {
       product.price = updatedPrice;
       product.description = updatedDesc;
       if (updatedImageUrl) {
-        fileHelper.deleteFile(imageUrl);
+        fileHelper.deleteFile(product.imageUrl);
         product.imageUrl = updatedImageUrl.path;
       }
       return product.save();

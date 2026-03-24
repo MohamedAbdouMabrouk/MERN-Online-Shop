@@ -6,14 +6,32 @@ const Product = require("../models/product");
 const Order = require("../models/order");
 const product = require("../models/product");
 
+const ITEMS_PER_PAGE = 1;
+
 exports.getProducts = (req, res, next) => {
+  const page = req.query.page || 1;
+  let MAX_N_OF_PAGES;
+
   Product.find()
+    .countDocuments()
+    .then((productCount) => {
+      MAX_N_OF_PAGES = Math.ceil(productCount / ITEMS_PER_PAGE);
+      return Product.find()
+        .skip((page - 1) * ITEMS_PER_PAGE)
+        .limit(ITEMS_PER_PAGE);
+    })
     .then((products) => {
       console.log(products);
       res.render("shop/product-list", {
         prods: products,
         pageTitle: "All Products",
         path: "/products",
+        page: page,
+        hasNextPage: page < MAX_N_OF_PAGES,
+        hasPreviousPage: page > 1,
+        nextPage: parseInt(page) + 1,
+        previousPage: parseInt(page) - 1,
+        lastPage: MAX_N_OF_PAGES,
       });
     })
     .catch((err) => {
@@ -41,12 +59,27 @@ exports.getProduct = (req, res, next) => {
 };
 
 exports.getIndex = (req, res, next) => {
+  const page = req.query.page || 1;
+  let MAX_N_OF_PAGES;
   Product.find()
+    .countDocuments()
+    .then((productCount) => {
+      MAX_N_OF_PAGES = Math.ceil(productCount / ITEMS_PER_PAGE);
+      return Product.find()
+        .skip((page - 1) * ITEMS_PER_PAGE)
+        .limit(ITEMS_PER_PAGE);
+    })
     .then((products) => {
       res.render("shop/index", {
         prods: products,
         pageTitle: "Shop",
         path: "/",
+        page: page,
+        hasNextPage: page < MAX_N_OF_PAGES,
+        hasPreviousPage: page > 1,
+        nextPage: parseInt(page) + 1,
+        previousPage: parseInt(page) - 1,
+        lastPage: MAX_N_OF_PAGES,
       });
     })
     .catch((err) => {

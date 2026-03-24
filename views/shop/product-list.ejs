@@ -6,7 +6,7 @@
         <%- include('../includes/navigation.ejs') %>
 
             <main>
-                <% if (prods.length > 0) { %>
+                <% if (prods.length> 0) { %>
                     <div class="grid">
                         <% for (let product of prods) { %>
                             <article class="card product-item">
@@ -30,11 +30,20 @@
                                     <a href="/products/<%= product._id %>" class="btn">Details</a>
                                     <% if (isAuthenticated) { %>
                                         <%- include('../includes/add-to-cart.ejs', {product: product}) %>
-                                    <% } %>
+                                            <% } %>
                                 </div>
                             </article>
                             <% } %>
                     </div>
+                    <section class="pagination">
+                        <% if (hasPreviousPage) { %>
+                            <a href="?page=<%= previousPage %>" class="btn">Previous</a>
+                            <% } %>
+                                <span>Page <%= page %> of <%= lastPage %></span>
+                                    <% if (hasNextPage) { %>
+                                        <a href="?page=<%= nextPage %>" class="btn">Next</a>
+                                        <% } %>
+                    </section>
                     <% } else { %>
                         <h1>No Products Found!</h1>
                         <% } %>
