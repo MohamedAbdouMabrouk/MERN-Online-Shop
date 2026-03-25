@@ -5,6 +5,8 @@ const fileHelper = require("../util/file");
 const Product = require("../models/product");
 const product = require("../models/product");
 
+const ITEMS_PER_PAGE = 2;
+
 exports.getAddProduct = (req, res, next) => {
   const message = req.flash("error");
   res.render("admin/edit-product", {
@@ -155,15 +157,28 @@ exports.postEditProduct = (req, res, next) => {
 };
 
 exports.getProducts = (req, res, next) => {
+  const page = req.query.page || 1;
+  let MAX_N_OF_PAGES;
   Product.find({ userId: req.user })
-    // .select('title price -_id')
-    // .populate('userId', 'name')
+    .countDocuments()
+    .then((numberOfProducts) => {
+      MAX_N_OF_PAGES = Math.ceil(numberOfProducts / ITEMS_PER_PAGE);
+      return Product.find({ userId: req.user })
+        .skip((page - 1) * ITEMS_PER_PAGE)
+        .limit(ITEMS_PER_PAGE);
+    })
     .then((products) => {
       console.log(products);
       res.render("admin/products", {
         prods: products,
         pageTitle: "Admin Products",
         path: "/admin/products",
+        page: page,
+        hasNextPage: page < MAX_N_OF_PAGES,
+        hasPreviousPage: page > 1,
+        nextPage: parseInt(page) + 1,
+        previousPage: parseInt(page) - 1,
+        lastPage: MAX_N_OF_PAGES,
       });
     })
     .catch((err) => {
@@ -173,8 +188,8 @@ exports.getProducts = (req, res, next) => {
     });
 };
 
-exports.postDeleteProduct = (req, res, next) => {
-  const prodId = req.body.productId;
+exports.deleteProduct = (req, res, next) => {
+  const prodId = req.params.productId;
   Product.findById(prodId)
     .then((product) => {
       if (!product) {
@@ -185,11 +200,13 @@ exports.postDeleteProduct = (req, res, next) => {
     })
     .then(() => {
       console.log("DESTROYED PRODUCT");
-      res.redirect("/admin/products");
+      res.status(200).json({
+        message: "Succesful!",
+      });
     })
     .catch((err) => {
-      const error = new Error(err);
-      error.httpStatusCode = 500;
-      return next(error);
+      res.status(500).json({
+        message: "failed!",
+      });
     });
 };

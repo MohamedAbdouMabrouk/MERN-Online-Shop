@@ -28,7 +28,7 @@ const {
   revokeToken, // Revokes/deletes a token by calling storeTokenInState(undefined)
   csrfSynchronisedProtection, // This is the default CSRF protection middleware.
 } = csrfSync({
-  getTokenFromRequest: (req) => req.body._csrf,
+  getTokenFromRequest: (req) => req.headers["x-csrf-token"] || req.body._csrf,
 });
 
 const fileStorge = multer.diskStorage({
