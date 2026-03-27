@@ -1,0 +1,41 @@
+<%- include('../includes/head.ejs') %>
+    <link rel="stylesheet" href="/css/cart.css">
+    </head>
+
+    <body>
+        <%- include('../includes/navigation.ejs') %>
+            <main>
+                <% if (products.length> 0) { %>
+                    <ul class="cart__item-list">
+                        <% products.forEach(p=> { %>
+                            <li class="cart__item">
+                                <h1>
+                                    <%= p.productId.title %>
+                                </h1>
+                                <h2>Quantity: <%= p.quantity %>
+                                </h2>
+                            </li>
+                            <% }) %>
+                    </ul>
+                    <div class="centered">
+                        <h2>Total Price: <%= totalPriceL %>
+                        </h2>
+                    </div>
+                    <div class="centered">
+                        <script src="https://js.stripe.com/v3/"></script>
+                        <button id="checkout-button" class="btn">Checkout Now!</button>
+                        <script>
+                            var stripe = Stripe('pk_test_51TFQFIIY4sHyQpUCOo0pBU8vmy5LZdPX3IL48QyJkJjGjFa0Y5mRwpMVDyofmNYvJ7dhaMcpOLRhSytXpXi0sTcQ00X1XNdkMG');
+                            var checkoutButton = document.getElementById('checkout-button');
+                            checkoutButton.addEventListener('click', function () {
+                                stripe.redirectToCheckout({
+                                    sessionId: '<%= sessionId %>'
+                                })
+                            });
+                        </script>
+                    </div>
+                    <% } else { %>
+                        <h1>No Products in Cart!</h1>
+                        <% } %>
+            </main>
+            <%- include('../includes/end.ejs') %>
